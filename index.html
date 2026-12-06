@@ -27,7 +27,6 @@
         display: grid;
         place-items: center;
         width: 320px;
-        max-width: calc(100vw - 48px);
         aspect-ratio: 1;
         margin: 24px auto 12px;
         padding: 16px;
@@ -158,22 +157,70 @@
       let dragOffsetX = 0;
       let dragOffsetY = 0;
       let isDragging = false;
+      const activePointers = new Map();
+      let pinchDistance = 0;
+      let pinchSize = 320;
 
       qrContainer.addEventListener("pointerdown", (event) => {
         const rect = qrContainer.getBoundingClientRect();
-        isDragging = true;
+        activePointers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
+
+        if (activePointers.size === 1) {
+          isDragging = true;
+          dragOffsetX = event.clientX - rect.left;
+          dragOffsetY = event.clientY - rect.top;
+
+          qrContainer.style.position = "fixed";
+          qrContainer.style.left = rect.left + "px";
+          qrContainer.style.top = rect.top + "px";
+          qrContainer.style.margin = "0";
+          qrContainer.classList.add("dragging");
+        } else if (activePointers.size === 2) {
+          isDragging = false;
+          const points = Array.from(activePointers.values());
+          pinchDistance = Math.hypot(
+            points[0].x - points[1].x,
+            points[0].y - points[1].y
+          );
+          pinchSize = qrContainer.offsetWidth;
+        }
+
         dragOffsetX = event.clientX - rect.left;
         dragOffsetY = event.clientY - rect.top;
-
-        qrContainer.style.position = "fixed";
-        qrContainer.style.left = rect.left + "px";
-        qrContainer.style.top = rect.top + "px";
-        qrContainer.style.margin = "0";
-        qrContainer.classList.add("dragging");
         qrContainer.setPointerCapture(event.pointerId);
       });
 
       qrContainer.addEventListener("pointermove", (event) => {
+        if (activePointers.has(event.pointerId)) {
+          activePointers.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+        }
+
+        if (activePointers.size >= 2) {
+          const points = Array.from(activePointers.values()).slice(0, 2);
+          const currentDistance = Math.hypot(
+            points[0].x - points[1].x,
+            points[0].y - points[1].y
+          );
+          const viewportLimit = Math.max(
+            160,
+            Math.min(600, window.innerWidth, window.innerHeight)
+          );
+          const newSize = Math.max(
+            160,
+            Math.min(viewportLimit, pinchSize * (currentDistance / pinchDistance))
+          );
+
+          qrContainer.style.width = newSize + "px";
+          qrContainer.style.height = newSize + "px";
+          return;
+        }
+
         if (!isDragging) {
           return;
         }
@@ -188,14 +235,18 @@
       });
 
       function stopDragging(event) {
-        if (!isDragging) {
-          return;
-        }
-
-        isDragging = false;
-        qrContainer.classList.remove("dragging");
+        activePointers.delete(event.pointerId);
         if (qrContainer.hasPointerCapture(event.pointerId)) {
           qrContainer.releasePointerCapture(event.pointerId);
+        }
+
+        if (activePointers.size < 2) {
+          pinchDistance = 0;
+        }
+
+        if (activePointers.size === 0) {
+          isDragging = false;
+          qrContainer.classList.remove("dragging");
         }
       }
 

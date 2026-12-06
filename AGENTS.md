@@ -54,6 +54,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Pod stavovou zprávou je tlačítko `#renew` s textem `QR kód je již vyčerpán`.
 - Pod tlačítkem je textový tip `Tip: QR kód se dá prstem posouvat.`.
 - Kontejner `#qr` lze posouvat po obrazovce dotykem nebo myší pomocí pointer events.
+- Kontejner `#qr` lze dvouprstým gestem zvětšovat a zmenšovat v rozmezí 160–600 px, případně podle menšího rozměru viewportu.
 
 ### CSS
 
@@ -63,6 +64,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Stavová zpráva je vypisována pod QR kódem.
 - Tlačítko má tmavé pozadí, zaoblené rohy, odsazení a zřetelný fokus pro klávesovou navigaci.
 - QR kontejner má zakázané výchozí posouvání dotykem a měnitelnou pozici, omezenou na rozsah obrazovky.
+- Velikost QR kontejneru se mění podle vzdálenosti dvou aktivních pointerů.
 - Třída `.error` zobrazuje chybové zprávy červeně.
 
 ### JavaScript
@@ -80,6 +82,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Interval zůstává stejný pro celý běh stránky.
 - Element `renewButton` je propojen událostí `click` s obsluhou `location.reload()`.
 - Pointer události na `qrContainer` mění jeho pozici a drží jej uvnitř aktuálního viewportu.
+- Mapa aktivních pointerů zjišťuje dvouprsté gesto a upravuje velikost kontejneru podle poměru aktuální a výchozí vzdálenosti prstů.
 
 ## Externí závislost
 
