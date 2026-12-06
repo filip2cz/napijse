@@ -71,6 +71,23 @@
         outline-offset: 3px;
       }
 
+      #qr {
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+      }
+
+      #qr.dragging {
+        cursor: grabbing;
+        z-index: 1000;
+      }
+
+      #move-tip {
+        margin: 10px 0 0;
+        color: #59647a;
+        font-size: 13px;
+      }
+
       .error {
         color: #b42318;
       }
@@ -81,6 +98,7 @@
       <div id="qr" role="img" aria-label="Aktualizovaný QR kód"></div>
       <div id="status" role="status" aria-live="polite"></div>
       <button id="renew" type="button">QR kód je již vyčerpán</button>
+      <p id="move-tip">Tip: QR kód se dá prstem posouvat.</p>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
@@ -136,6 +154,53 @@
       renewButton.addEventListener("click", () => {
         location.reload();
       });
+
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+      let isDragging = false;
+
+      qrContainer.addEventListener("pointerdown", (event) => {
+        const rect = qrContainer.getBoundingClientRect();
+        isDragging = true;
+        dragOffsetX = event.clientX - rect.left;
+        dragOffsetY = event.clientY - rect.top;
+
+        qrContainer.style.position = "fixed";
+        qrContainer.style.left = rect.left + "px";
+        qrContainer.style.top = rect.top + "px";
+        qrContainer.style.margin = "0";
+        qrContainer.classList.add("dragging");
+        qrContainer.setPointerCapture(event.pointerId);
+      });
+
+      qrContainer.addEventListener("pointermove", (event) => {
+        if (!isDragging) {
+          return;
+        }
+
+        const maxLeft = window.innerWidth - qrContainer.offsetWidth;
+        const maxTop = window.innerHeight - qrContainer.offsetHeight;
+        const left = Math.max(0, Math.min(event.clientX - dragOffsetX, maxLeft));
+        const top = Math.max(0, Math.min(event.clientY - dragOffsetY, maxTop));
+
+        qrContainer.style.left = left + "px";
+        qrContainer.style.top = top + "px";
+      });
+
+      function stopDragging(event) {
+        if (!isDragging) {
+          return;
+        }
+
+        isDragging = false;
+        qrContainer.classList.remove("dragging");
+        if (qrContainer.hasPointerCapture(event.pointerId)) {
+          qrContainer.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      qrContainer.addEventListener("pointerup", stopDragging);
+      qrContainer.addEventListener("pointercancel", stopDragging);
 
       async function initialize() {
         try {

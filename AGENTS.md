@@ -52,6 +52,8 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Hlavní obsah je `<main>` obsahující kontejner `#qr` a stavovou zprávu `#status`.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Pod stavovou zprávou je tlačítko `#renew` s textem `QR kód je již vyčerpán`.
+- Pod tlačítkem je textový tip `Tip: QR kód se dá prstem posouvat.`.
+- Kontejner `#qr` lze posouvat po obrazovce dotykem nebo myší pomocí pointer events.
 
 ### CSS
 
@@ -60,6 +62,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - QR obrázek nebo plátno je omezeno na šířku kontejneru.
 - Stavová zpráva je vypisována pod QR kódem.
 - Tlačítko má tmavé pozadí, zaoblené rohy, odsazení a zřetelný fokus pro klávesovou navigaci.
+- QR kontejner má zakázané výchozí posouvání dotykem a měnitelnou pozici, omezenou na rozsah obrazovky.
 - Třída `.error` zobrazuje chybové zprávy červeně.
 
 ### JavaScript
@@ -76,6 +79,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Náhodný řádek se zvolí pouze jednou při inicializaci.
 - Interval zůstává stejný pro celý běh stránky.
 - Element `renewButton` je propojen událostí `click` s obsluhou `location.reload()`.
+- Pointer události na `qrContainer` mění jeho pozici a drží jej uvnitř aktuálního viewportu.
 
 ## Externí závislost
 
