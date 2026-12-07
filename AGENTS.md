@@ -58,7 +58,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 
 ### CSS
 
-- Stránka má světlé šedé pozadí a centrovaný obsah.
+- Stránka má světlé šedé pozadí a obsah vycentrovaný k hornímu okraji.
 - QR kontejner má bílý obsah, zaoblené rohy a stín.
 - QR obrázek nebo plátno je omezeno na šířku kontejneru.
 - Stavová zpráva je vypisována pod QR kódem.
