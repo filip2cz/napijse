@@ -15,7 +15,9 @@
         min-height: 100vh;
         margin: 0;
         display: grid;
-        place-items: start center;
+        grid-template-rows: 1fr auto;
+        justify-items: center;
+        align-items: start;
       }
 
       main {
@@ -87,6 +89,15 @@
         font-size: 13px;
       }
 
+      footer {
+        width: min(90vw, 420px);
+        padding: 24px 0 20px;
+        text-align: center;
+        color: #59647a;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
       .error {
         color: #b42318;
       }
@@ -99,6 +110,9 @@
       <button id="renew" type="button">QR kód je již vyčerpán</button>
       <p id="move-tip">Tip: QR kód se dá prstem posouvat.</p>
     </main>
+    <footer>
+      Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.
+    </footer>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
       const qrContainer = document.getElementById("qr");

@@ -53,12 +53,13 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Pod stavovou zprávou je tlačítko `#renew` s textem `QR kód je již vyčerpán`.
 - Pod tlačítkem je textový tip `Tip: QR kód se dá prstem posouvat.`.
+- Ve spodní části stránky je `<footer>` s vysvětlujícím textem `Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.`.
 - Kontejner `#qr` lze posouvat po obrazovce dotykem nebo myší pomocí pointer events.
 - Kontejner `#qr` lze dvouprstým gestem zvětšovat a zmenšovat v rozmezí 160–600 px, případně podle menšího rozměru viewportu.
 
 ### CSS
 
-- Stránka má světlé šedé pozadí a obsah vycentrovaný k hornímu okraji.
+- Stránka má světlé šedé pozadí, hlavní obsah `<main>` je vycentrovaný k hornímu okraji a `<footer>` je umístěn u spodního okraje stránky.
 - QR kontejner má bílý obsah, zaoblené rohy a stín.
 - QR obrázek nebo plátno je omezeno na šířku kontejneru.
 - Stavová zpráva je vypisována pod QR kódem.
