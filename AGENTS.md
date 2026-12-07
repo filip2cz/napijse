@@ -33,7 +33,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 ## Chování aplikace
 
 1. Stránka načte seznam řádků ze `qr.txt`.
-2. Náhodným výběrem se zvolí právě jeden řádek při inicializaci stránky.
+2. Pokud je v URL zadán parametr `line` (případně alias `radek`) s 1-based číslem řádku (např. `?line=2`), vybere se odpovídající řádek ze seznamu a tento zdrojový řádek se zobrazí na stránce v `#source-line`. Jinak se při inicializaci náhodně zvolí jeden řádek a `#source-line` zůstane skrytý.
 3. Funkce `replaceTimestamp(line)`:
    - najde poslední výskyt `:CS`,
    - vezme prefix před `:CS`,
@@ -42,7 +42,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 4. Výsledný text se předá knihovně QRCode.
 5. QR kód se znovu vygeneruje pomocí `setInterval(generateQr, 2000)`.
 6. Pod QR kódem se zobrazí aktuální timestamp.
-7. Tlačítko `QR kód je již vyčerpán` volá `location.reload()` a tím spustí novou inicializaci i náhodný výběr řádku.
+7. Tlačítko `QR kód je již vyčerpán` volá `location.reload()` a tím spustí novou inicializaci (při použití parametru v URL zachová zvolený řádek, jinak vybere náhodný).
 
 ## Implementace v index.html
 
@@ -53,6 +53,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Pod stavovou zprávou je tlačítko `#renew` s textem `QR kód je již vyčerpán`.
 - Pod tlačítkem je textový tip `Tip: QR kód se dá prstem posouvat.`.
+- Pod tipem je prvek `#source-line` (ve výchozím stavu `hidden`), který zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
 - Ve spodní části stránky je `<footer>` s vysvětlujícím textem `Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.`.
 - Kontejner `#qr` lze posouvat po obrazovce dotykem nebo myší pomocí pointer events.
 - Kontejner `#qr` lze dvouprstým gestem zvětšovat a zmenšovat v rozmezí 160–600 px, případně podle menšího rozměru viewportu.
@@ -66,6 +67,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Tlačítko má tmavé pozadí, zaoblené rohy, odsazení a zřetelný fokus pro klávesovou navigaci.
 - QR kontejner má zakázané výchozí posouvání dotykem a měnitelnou pozici, omezenou na rozsah obrazovky.
 - Velikost QR kontejneru se mění podle vzdálenosti dvou aktivních pointerů.
+- Prvek `#source-line` zobrazuje zdrojový řádek v neproporcionálním písmu na poloprůhledném bílém pozadí.
 - Třída `.error` zobrazuje chybové zprávy červeně.
 
 ### JavaScript
@@ -78,8 +80,9 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
   - vytvoří nový `QRCode`,
   - nastaví korekční úroveň `M`,
   - aktualizuje stavovou zprávu.
-- `initialize()` načte `qr.txt` přes `fetch` na HTTP(S), ale při `file:` použije `embeddedLines`.
-- Náhodný řádek se zvolí pouze jednou při inicializaci.
+- `loadLinesFromFile()` vždy načte aktuální `qr.txt` pomocí `fetch` (na HTTP(S) navíc s cache-busting parametrem `_`) a rozdělí jej na neprázdné řádky.
+- `initialize()` se pokusí načíst řádky přímo ze souboru `qr.txt` přes `loadLinesFromFile()`; pouze pokud přímé načtení selže v režimu `file://`, použije záložní pole `embeddedLines` (a při chybějícím řádku v takovém případě upozorní na omezení `file://`). Zkontroluje URL parametry `line` / `radek` (1-based index řádku); při platné hodnotě nastaví `selectedLine` na zvolený řádek a zobrazí ho v `#source-line`, při neplatné hodnotě vypíše chybu a bez parametru zvolí náhodný řádek se skrytým `#source-line`.
+- Náhodný řádek se zvolí pouze jednou při inicializaci (pokud není zadán parametr v URL).
 - Interval zůstává stejný pro celý běh stránky.
 - Element `renewButton` je propojen událostí `click` s obsluhou `location.reload()`.
 - Pointer události na `qrContainer` mění jeho pozici a drží jej uvnitř aktuálního viewportu.
@@ -98,8 +101,8 @@ Projekt nepoužívá Node.js, balíčkový build ani jiný kompilovaný JavaScri
 ## Spuštění
 
 - Doporučený způsob: spustit adresář přes jednoduchý statický HTTP server, například `python3 -m http.server 4173`.
-- Pokud je stránka otevřena přes HTTP(S), aplikace načte aktuální `qr.txt`.
-- Pokud je `index.html` otevřen přímo přes `file://`, použije se vestavěná záloha `embeddedLines`.
+- Aplikace se vždy nejprve pokusí načíst aktuální `qr.txt` přímo.
+- Pokud je `index.html` otevřen přímo přes `file://` a prohlížeč zablokuje čtení `qr.txt`, použije se vestavěná záloha `embeddedLines`.
 
 ## Pravidla pro další úpravy
 

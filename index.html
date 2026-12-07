@@ -89,6 +89,17 @@
         font-size: 13px;
       }
 
+      #source-line {
+        margin: 12px 0 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.75);
+        color: #172033;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
       footer {
         width: min(90vw, 420px);
         padding: 24px 0 20px;
@@ -109,6 +120,7 @@
       <div id="status" role="status" aria-live="polite"></div>
       <button id="renew" type="button">QR kód je již vyčerpán</button>
       <p id="move-tip">Tip: QR kód se dá prstem posouvat.</p>
+      <p id="source-line" hidden></p>
     </main>
     <footer>
       Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.
@@ -118,10 +130,16 @@
       const qrContainer = document.getElementById("qr");
       const status = document.getElementById("status");
       const renewButton = document.getElementById("renew");
+      const sourceLine = document.getElementById("source-line");
       let selectedLine = "";
       const embeddedLines = [
         "3:F:3:212830:0:0:0:WGO6BVR6M2KBICLFRHAJWUK4DU:1796598220:CS",
         "3:F:3:212831:0:0:0:XJUPRMTHAJFYMQTBZMEKXHGBZ4:1796598650:CS",
+        "3:F:3:212832:0:0:0:VDZWEIO4GCRMVKDQAWCXODRBIU:1796599720:CS",
+        "3:F:3:212833:0:0:0:FBRPJHCOL6JJFQ6JYYGPP7WT74:1796600052:CS",
+        "3:F:3:212845:0:0:0:UUXTEDGGA6Z54O7AZOFMEZODMQ:1796630622:CS",
+        "3:F:3:212846:0:0:0:OHPYQUBA6H6ER3KEMLTR62GTFA:1796631120:CS",
+        "3:F:3:212848:0:0:0:4GGJARAPDWVSINKTCRXXCTEXRE:1796631356:CS",
       ];
 
       function replaceTimestamp(line) {
@@ -267,28 +285,78 @@
       qrContainer.addEventListener("pointerup", stopDragging);
       qrContainer.addEventListener("pointercancel", stopDragging);
 
+      async function loadLinesFromFile() {
+        const qrUrl = new URL("./qr.txt", location.href);
+        if (location.protocol !== "file:") {
+          qrUrl.searchParams.set("_", Date.now().toString());
+        }
+
+        const response = await fetch(qrUrl.href, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Soubor qr.txt se nepodařilo načíst (" + response.status + ")");
+        }
+
+        const text = await response.text();
+        return text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+      }
+
       async function initialize() {
         try {
-          let lines = embeddedLines;
+          let lines;
+          let loadedFromFile = false;
 
-          if (location.protocol !== "file:") {
-            const response = await fetch("./qr.txt", { cache: "no-store" });
-            if (!response.ok) {
-              throw new Error("Soubor qr.txt se nepodařilo načíst (" + response.status + ")");
+          try {
+            lines = await loadLinesFromFile();
+            loadedFromFile = true;
+          } catch (fetchError) {
+            if (location.protocol !== "file:") {
+              throw fetchError;
             }
-
-            const text = await response.text();
-            lines = text
-              .split(/\r?\n/)
-              .map((line) => line.trim())
-              .filter(Boolean);
+            lines = embeddedLines;
           }
 
           if (lines.length === 0) {
             throw new Error("Soubor qr.txt neobsahuje žádný řádek");
           }
 
-          selectedLine = lines[Math.floor(Math.random() * lines.length)];
+          const params = new URLSearchParams(location.search);
+          const rawLineParam = params.get("line") ?? params.get("radek");
+
+          if (rawLineParam !== null && rawLineParam.trim() !== "") {
+            const trimmedParam = rawLineParam.trim();
+            if (!/^\d+$/.test(trimmedParam)) {
+              throw new Error(
+                "Neplatný parametr řádku v URL (očekává se číslo 1 až " + lines.length + ")"
+              );
+            }
+
+            const lineNumber = Number.parseInt(trimmedParam, 10);
+            if (lineNumber < 1 || lineNumber > lines.length) {
+              if (!loadedFromFile && location.protocol === "file:") {
+                throw new Error(
+                  "Řádek " +
+                    lineNumber +
+                    " neexistuje ve vestavěné záloze (1 až " +
+                    lines.length +
+                    ") a prohlížeč při file:// nepovolil přímé načtení qr.txt. Spusťte stránku přes HTTP server."
+                );
+              }
+              throw new Error(
+                "Řádek " + lineNumber + " neexistuje (dostupné jsou řádky 1 až " + lines.length + ")"
+              );
+            }
+
+            selectedLine = lines[lineNumber - 1];
+            sourceLine.textContent = selectedLine;
+            sourceLine.hidden = false;
+          } else {
+            selectedLine = lines[Math.floor(Math.random() * lines.length)];
+            sourceLine.hidden = true;
+          }
+
           generateQr();
           setInterval(generateQr, 2000);
         } catch (error) {
