@@ -63,20 +63,20 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 ### HTML
 
 - Jazyk stránky je nastaven na češtinu: `<html lang="cs">`.
-- Hlavní obsah je `<main>` obsahující kontejner `#qr` a stavovou zprávu `#status`.
+- Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, stavovou zprávu `#status`, volitelný `#source-line` a skupinu `#actions`.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
-- Pod stavovou zprávou je tlačítko `#renew` s textem `QR kód je již vyčerpán`.
-- Pod tlačítkem je prvek `#source-line` (ve výchozím stavu `hidden`), který zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
+- Prvek `#source-line` (ve výchozím stavu `hidden`) zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
+- Ve skupině `#actions` je volitelné tlačítko `#install` bezprostředně nad tlačítkem `#renew` s textem `QR kód je již vyčerpán?`.
 - Ve spodní části stránky je `<footer>` s vysvětlujícím textem `Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.`.
 
 ### CSS
 
-- Stránka má světlé šedé pozadí, hlavní obsah `<main>` je vycentrovaný k hornímu okraji a `<footer>` je umístěn u spodního okraje stránky.
+- Stránka má světlé šedé pozadí, QR obsah je u horního okraje, skupina `#actions` je při dostatečné výšce obrazovky zarovnaná dolů nad `<footer>` a patička je umístěna u spodního okraje stránky.
 - QR kontejner má bílý obsah, zaoblené rohy a stín.
 - QR kontejner má velikost určenou CSS a nelze jej gesty posouvat ani zvětšovat.
 - QR obrázek nebo plátno je omezeno na šířku kontejneru.
 - Stavová zpráva je vypisována pod QR kódem.
-- Tlačítko má tmavé pozadí, zaoblené rohy, odsazení a zřetelný fokus pro klávesovou navigaci.
+- Tlačítko `#renew` je kompaktní zvýšená pilulka s tmavým pozadím, stínem a odezvou při najetí i stisku; jeho text zůstává na jednom řádku a zachovává zřetelný fokus pro klávesovou navigaci.
 - Prvek `#source-line` zobrazuje zdrojový řádek v neproporcionálním písmu na poloprůhledném bílém pozadí.
 - Třída `.error` zobrazuje chybové zprávy červeně.
 

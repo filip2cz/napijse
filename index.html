@@ -25,6 +25,10 @@
       }
 
       main {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         width: min(90vw, 420px);
         text-align: center;
       }
@@ -56,19 +60,34 @@
       }
 
       #renew {
-        margin-top: 12px;
-        padding: 12px 18px;
-        border: 0;
-        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        max-width: 100%;
+        min-height: 46px;
+        padding: 11px 16px;
+        border: 1px solid #101827;
+        border-radius: 999px;
         background: #172033;
         color: white;
         font: inherit;
         font-weight: 600;
+        white-space: nowrap;
         cursor: pointer;
+        box-shadow: 0 3px 0 #101827, 0 6px 12px rgba(23, 32, 51, 0.18);
+        transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
       }
 
       #renew:hover {
         background: #303d59;
+        box-shadow: 0 4px 0 #101827, 0 8px 16px rgba(23, 32, 51, 0.2);
+        transform: translateY(-1px);
+      }
+
+      #renew:active {
+        box-shadow: 0 1px 0 #101827, 0 2px 5px rgba(23, 32, 51, 0.18);
+        transform: translateY(2px);
       }
 
       #renew:focus-visible {
@@ -76,9 +95,20 @@
         outline-offset: 3px;
       }
 
+      #actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+        gap: 12px;
+        margin-top: auto;
+        margin-bottom: 16px;
+      }
+
       #install {
         display: block;
-        margin: 12px auto 0;
+        margin: 0;
         padding: 10px 16px;
         border: 1px solid #aeb8c9;
         border-radius: 10px;
@@ -121,9 +151,11 @@
     <main>
       <div id="qr" role="img" aria-label="Aktualizovaný QR kód"></div>
       <div id="status" role="status" aria-live="polite"></div>
-      <button id="renew" type="button">QR kód je již vyčerpán?</button>
-      <button id="install" type="button" hidden>Nainstalovat aplikaci</button>
       <p id="source-line" hidden></p>
+      <div id="actions">
+        <button id="install" type="button" hidden>Nainstalovat aplikaci</button>
+        <button id="renew" type="button">QR kód je již vyčerpán?</button>
+      </div>
     </main>
     <footer>
       Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.
