@@ -66,21 +66,17 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Hlavní obsah je `<main>` obsahující kontejner `#qr` a stavovou zprávu `#status`.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Pod stavovou zprávou je tlačítko `#renew` s textem `QR kód je již vyčerpán`.
-- Pod tlačítkem je textový tip `Tip: QR kód se dá prstem posouvat.`.
-- Pod tipem je prvek `#source-line` (ve výchozím stavu `hidden`), který zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
+- Pod tlačítkem je prvek `#source-line` (ve výchozím stavu `hidden`), který zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
 - Ve spodní části stránky je `<footer>` s vysvětlujícím textem `Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.`.
-- Kontejner `#qr` lze posouvat po obrazovce dotykem nebo myší pomocí pointer events.
-- Kontejner `#qr` lze dvouprstým gestem zvětšovat a zmenšovat v rozmezí 160–600 px, případně podle menšího rozměru viewportu.
 
 ### CSS
 
 - Stránka má světlé šedé pozadí, hlavní obsah `<main>` je vycentrovaný k hornímu okraji a `<footer>` je umístěn u spodního okraje stránky.
 - QR kontejner má bílý obsah, zaoblené rohy a stín.
+- QR kontejner má velikost určenou CSS a nelze jej gesty posouvat ani zvětšovat.
 - QR obrázek nebo plátno je omezeno na šířku kontejneru.
 - Stavová zpráva je vypisována pod QR kódem.
 - Tlačítko má tmavé pozadí, zaoblené rohy, odsazení a zřetelný fokus pro klávesovou navigaci.
-- QR kontejner má zakázané výchozí posouvání dotykem a měnitelnou pozici, omezenou na rozsah obrazovky.
-- Velikost QR kontejneru se mění podle vzdálenosti dvou aktivních pointerů.
 - Prvek `#source-line` zobrazuje zdrojový řádek v neproporcionálním písmu na poloprůhledném bílém pozadí.
 - Třída `.error` zobrazuje chybové zprávy červeně.
 
@@ -99,8 +95,6 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Náhodný řádek se zvolí pouze jednou při inicializaci (pokud není zadán parametr v URL).
 - Interval zůstává stejný pro celý běh stránky.
 - Element `renewButton` je propojen událostí `click` s obsluhou `location.reload()`.
-- Pointer události na `qrContainer` mění jeho pozici a drží jej uvnitř aktuálního viewportu.
-- Mapa aktivních pointerů zjišťuje dvouprsté gesto a upravuje velikost kontejneru podle poměru aktuální a výchozí vzdálenosti prstů.
 
 ## Knihovna pro QR kódy
 
