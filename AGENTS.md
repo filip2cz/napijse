@@ -21,12 +21,12 @@ Jednostránková webová aplikace náhodně vybere jeden řádek ze souboru `qr.
 ## PWA a offline režim
 
 - Aplikace je instalovatelná PWA při spuštění přes HTTPS nebo na `localhost`; otevření přes `file://` service workery nepodporuje.
-- Manifest nastavuje samostatné zobrazení aplikace, český název a ikony 192 × 192 a 512 × 512.
+- Manifest nastavuje samostatné zobrazení aplikace, název i krátký název `Napij se` a ikony 192 × 192 a 512 × 512. Stejný název je uveden také v titulku stránky a metadatech `application-name` a `apple-mobile-web-app-title`.
 - Po instalaci service worker uloží HTML, manifest, lokální QR knihovnu, ikony a `qr.txt` do Cache Storage.
 - Navigace zkusí nejprve síť a při nedostupnosti použije uloženou stránku. Ostatní soubory aplikace se obsluhují z cache, pokud jsou dostupné.
 - Načtení `qr.txt` zkusí nejprve síť, aby se při připojení používaly aktuální řádky; při offline režimu použije naposledy uložený soubor. Při prvním otevření bez sítě nemusí být data v cache, v takovém případě zůstává k dispozici `embeddedLines`.
 - Tlačítko instalace se zobrazí pouze tehdy, když prohlížeč vydá událost `beforeinstallprompt`.
-- Při změně seznamu souborů v přednačítací cache je nutné upravit `APP_SHELL` v `service-worker.js`. Verzi `CACHE_NAME` zvyšte při změně strategie nebo při potřebě jednorázově obnovit uloženou cache.
+- Při změně seznamu souborů v přednačítací cache je nutné upravit `APP_SHELL` v `service-worker.js`. Verzi `CACHE_NAME` zvyšte při změně strategie nebo při potřebě jednorázově obnovit uloženou cache; aktivace nové verze smaže staré cache `napijse-pwa-*`.
 
 ## Soubor qr.txt
 
@@ -63,6 +63,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 ### HTML
 
 - Jazyk stránky je nastaven na češtinu: `<html lang="cs">`.
+- Název aplikace je `Napij se` v titulku stránky i metadatech pro instalaci.
 - Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, stavovou zprávu `#status`, volitelný `#source-line` a skupinu `#actions`.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Prvek `#source-line` (ve výchozím stavu `hidden`) zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
