@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "QR kód pítka",
-  "short_name": "QR pítko",
-  "description": "QR kód pro využití pítka.",
+  "name": "Napij se",
+  "short_name": "Napij se",
+  "description": "Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.",
   "lang": "cs",
   "start_url": "./",
   "scope": "./",
