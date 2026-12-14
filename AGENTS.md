@@ -10,9 +10,23 @@ Jednostránková webová aplikace náhodně vybere jeden řádek ze souboru `qr.
 
 ## Současná struktura
 
-- `index.html` — jediný zdrojový soubor aplikace. Obsahuje HTML, CSS i JavaScript.
+- `index.html` — hlavní stránka aplikace. Obsahuje HTML, CSS i aplikační JavaScript a registruje service worker.
 - `qr.txt` — zdroj dat. Jeden řádek představuje jeden vstupní obsah QR kódu.
+- `qrcode.min.js` — lokální kopie knihovny qrcodejs používaná pro generování QR kódů i bez připojení.
+- `manifest.webmanifest` — název, ikony, barvy a nastavení instalovatelné PWA.
+- `service-worker.js` — ukládá aplikační prostředí a poslední dostupnou kopii `qr.txt` do Cache Storage.
+- `icons/icon-192.png`, `icons/icon-512.png` — ikony PWA v požadovaných velikostech.
 - `AGENTS.md` — dokumentace projektu pro AI agenty.
+
+## PWA a offline režim
+
+- Aplikace je instalovatelná PWA při spuštění přes HTTPS nebo na `localhost`; otevření přes `file://` service workery nepodporuje.
+- Manifest nastavuje samostatné zobrazení aplikace, český název a ikony 192 × 192 a 512 × 512.
+- Po instalaci service worker uloží HTML, manifest, lokální QR knihovnu, ikony a `qr.txt` do Cache Storage.
+- Navigace zkusí nejprve síť a při nedostupnosti použije uloženou stránku. Ostatní soubory aplikace se obsluhují z cache, pokud jsou dostupné.
+- Načtení `qr.txt` zkusí nejprve síť, aby se při připojení používaly aktuální řádky; při offline režimu použije naposledy uložený soubor. Při prvním otevření bez sítě nemusí být data v cache, v takovém případě zůstává k dispozici `embeddedLines`.
+- Tlačítko instalace se zobrazí pouze tehdy, když prohlížeč vydá událost `beforeinstallprompt`.
+- Při změně seznamu souborů v přednačítací cache je nutné upravit `APP_SHELL` v `service-worker.js`. Verzi `CACHE_NAME` zvyšte při změně strategie nebo při potřebě jednorázově obnovit uloženou cache.
 
 ## Soubor qr.txt
 
@@ -88,21 +102,23 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Pointer události na `qrContainer` mění jeho pozici a drží jej uvnitř aktuálního viewportu.
 - Mapa aktivních pointerů zjišťuje dvouprsté gesto a upravuje velikost kontejneru podle poměru aktuální a výchozí vzdálenosti prstů.
 
-## Externí závislost
+## Knihovna pro QR kódy
 
-JavaScriptová knihovna `qrcodejs` se načítá z CDN:
+JavaScriptová knihovna `qrcodejs` je uložena lokálně v `qrcode.min.js` (verze 1.0.0, původní distribuce):
 
 ```text
 https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js
 ```
 
-Projekt nepoužívá Node.js, balíčkový build ani jiný kompilovaný JavaScript.
+Lokální kopie umožňuje vykreslit QR kód bez připojení k síti. Projekt nepoužívá Node.js, balíčkový build ani jiný kompilovaný aplikační JavaScript.
 
 ## Spuštění
 
 - Doporučený způsob: spustit adresář přes jednoduchý statický HTTP server, například `python3 -m http.server 4173`.
+- Pro instalaci PWA a service worker použít HTTPS nebo `localhost`; například `http://localhost:4173` je prohlížeči povolená zabezpečená lokální adresa.
 - Aplikace se vždy nejprve pokusí načíst aktuální `qr.txt` přímo.
 - Pokud je `index.html` otevřen přímo přes `file://` a prohlížeč zablokuje čtení `qr.txt`, použije se vestavěná záloha `embeddedLines`.
+- Po prvním úspěšném načtení přes síť lze aplikaci otevřít a používat offline díky service workeru a lokální knihovně QR kódů.
 
 ## Pravidla pro další úpravy
 
@@ -112,4 +128,5 @@ Projekt nepoužívá Node.js, balíčkový build ani jiný kompilovaný JavaScri
 - Zachovat aktualizaci timestampu a QR kódu každé 2 sekundy.
 - Udržet ostatní části řádku a pořadí původních dat nezměněné.
 - Při změně obsahu `qr.txt` aktualizovat i pole `embeddedLines` v `index.html`.
+- Udržovat `manifest.webmanifest`, odkazy v `index.html`, seznam `APP_SHELL` v `service-worker.js` a skutečné ikony ve vzájemném souladu.
 - Při každé změně projektu aktualizovat tento soubor `AGENTS.md`.

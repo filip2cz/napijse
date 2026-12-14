@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172033" />
+    <meta name="description" content="Jednoduchý QR kód pro využití pítka, bez instalace aplikace a registrace." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" type="image/png" />
     <title>QR kód</title>
     <style>
       :root {
@@ -72,6 +76,22 @@
         outline-offset: 3px;
       }
 
+      #install {
+        display: block;
+        margin: 12px auto 0;
+        padding: 10px 16px;
+        border: 1px solid #aeb8c9;
+        border-radius: 10px;
+        background: transparent;
+        color: #172033;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      #install[hidden] {
+        display: none;
+      }
+
       #qr {
         touch-action: none;
         user-select: none;
@@ -119,18 +139,20 @@
       <div id="qr" role="img" aria-label="Aktualizovaný QR kód"></div>
       <div id="status" role="status" aria-live="polite"></div>
       <button id="renew" type="button">QR kód je již vyčerpán</button>
+      <button id="install" type="button" hidden>Nainstalovat aplikaci</button>
       <p id="move-tip">Tip: QR kód se dá prstem posouvat.</p>
       <p id="source-line" hidden></p>
     </main>
     <footer>
       Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.
     </footer>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="./qrcode.min.js"></script>
     <script>
       const qrContainer = document.getElementById("qr");
       const status = document.getElementById("status");
       const renewButton = document.getElementById("renew");
       const sourceLine = document.getElementById("source-line");
+      const installButton = document.getElementById("install");
       let selectedLine = "";
       const embeddedLines = [
         "3:F:3:212830:0:0:0:WGO6BVR6M2KBICLFRHAJWUK4DU:1796598220:CS",
@@ -185,6 +207,34 @@
       renewButton.addEventListener("click", () => {
         location.reload();
       });
+
+      let installPrompt;
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+            console.warn("Offline režim se nepodařilo zapnout:", error);
+          });
+        });
+      }
 
       let dragOffsetX = 0;
       let dragOffsetY = 0;
