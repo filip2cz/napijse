@@ -56,7 +56,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
    - ponechá vše od `:CS` dál stejné.
 4. Výsledný text se předá knihovně QRCode.
 5. QR kód se znovu vygeneruje pomocí `setInterval(generateQr, 2000)`.
-6. Pod QR kódem se zobrazí aktuální timestamp.
+6. Aktuální timestamp se zobrazuje pod QR kódem uvnitř zavřeného rozbalovacího prvku `DEBUG`.
 7. Tlačítko `QR kód je již vyčerpán` volá `location.reload()` a tím spustí novou inicializaci (při použití parametru v URL zachová zvolený řádek, jinak vybere náhodný).
 
 ## Implementace v index.html
@@ -65,7 +65,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 
 - Jazyk stránky je nastaven na češtinu: `<html lang="cs">`.
 - Název aplikace je `Napij se` v titulku stránky i metadatech pro instalaci.
-- Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, stavovou zprávu `#status`, volitelný `#source-line` a skupinu `#actions`.
+- Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, zavřené rozbalovátko `#debug` se souhrnem `DEBUG` a hodnotou timestampu v `#timestamp`, stavovou zprávu `#status`, volitelný `#source-line` a skupinu `#actions`.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Prvek `#source-line` (ve výchozím stavu `hidden`) zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
 - Ve skupině `#actions` je volitelné tlačítko `#install` bezprostředně nad tlačítkem `#renew` s textem `QR kód je již vyčerpán?`.
@@ -90,7 +90,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
   - odstraní předchozí QR výsledek pomocí `replaceChildren()`,
   - vytvoří nový `QRCode`,
   - nastaví korekční úroveň `M`,
-  - aktualizuje stavovou zprávu.
+  - aktualizuje hodnotu timestampu uvnitř rozbalovátka `DEBUG`; stavovou zprávu ponechává pro chyby.
 - `loadLinesFromFile()` vždy načte aktuální `qr.txt` pomocí `fetch` (na HTTP(S) navíc s cache-busting parametrem `_`) a rozdělí jej na neprázdné řádky.
 - `initialize()` se pokusí načíst řádky přímo ze souboru `qr.txt` přes `loadLinesFromFile()`; pouze pokud přímé načtení selže v režimu `file://`, použije záložní pole `embeddedLines` (a při chybějícím řádku v takovém případě upozorní na omezení `file://`). Zkontroluje URL parametry `line` / `radek` (1-based index řádku); při platné hodnotě nastaví `selectedLine` na zvolený řádek a zobrazí ho v `#source-line`, při neplatné hodnotě vypíše chybu a bez parametru zvolí náhodný řádek se skrytým `#source-line`.
 - Náhodný řádek se zvolí pouze jednou při inicializaci (pokud není zadán parametr v URL).

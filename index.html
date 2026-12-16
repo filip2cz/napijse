@@ -35,6 +35,10 @@
   <body class="d-flex flex-column bg-body-tertiary text-dark">
     <main class="container d-flex flex-column align-items-center text-center flex-grow-1">
       <div id="qr" class="d-grid bg-white rounded-4 shadow p-3 mt-4 mb-2" role="img" aria-label="Aktualizovaný QR kód"></div>
+      <details id="debug" class="text-secondary small">
+        <summary>DEBUG</summary>
+        <p id="timestamp" class="mb-0"></p>
+      </details>
       <div id="status" class="text-secondary small" role="status" aria-live="polite"></div>
       <p id="source-line" class="font-monospace small text-break bg-white bg-opacity-75 rounded p-2 mt-3" hidden></p>
       <div id="actions" class="d-flex flex-column align-items-center gap-3 mt-auto mb-3">
@@ -49,6 +53,7 @@
     <script>
       const qrContainer = document.getElementById("qr");
       const status = document.getElementById("status");
+      const timestampDisplay = document.getElementById("timestamp");
       const renewButton = document.getElementById("renew");
       const sourceLine = document.getElementById("source-line");
       const installButton = document.getElementById("install");
@@ -94,7 +99,7 @@
 
           const timestamp = content.match(/:(\d+):CS/);
           status.className = "text-secondary small";
-          status.textContent = timestamp
+          timestampDisplay.textContent = timestamp
             ? "Aktuální unix timestamp: " + timestamp[1]
             : "QR kód byl aktualizován";
         } catch (error) {
