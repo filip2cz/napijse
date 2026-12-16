@@ -1,8 +1,9 @@
-const CACHE_NAME = "napijse-pwa-v2";
+const CACHE_NAME = "napijse-pwa-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./bootstrap.min.css",
   "./qrcode.min.js",
   "./qr.txt",
   "./icons/icon-192.png",

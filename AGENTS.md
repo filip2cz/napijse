@@ -10,9 +10,10 @@ Jednostránková webová aplikace náhodně vybere jeden řádek ze souboru `qr.
 
 ## Současná struktura
 
-- `index.html` — hlavní stránka aplikace. Obsahuje HTML, CSS i aplikační JavaScript a registruje service worker.
+- `index.html` — hlavní stránka aplikace. Obsahuje HTML, minimum vlastního CSS, aplikační JavaScript a registruje service worker.
 - `qr.txt` — zdroj dat. Jeden řádek představuje jeden vstupní obsah QR kódu.
 - `qrcode.min.js` — lokální kopie knihovny qrcodejs používaná pro generování QR kódů i bez připojení.
+- `bootstrap.min.css` — lokální distribuční CSS Bootstrapu 5.3.9, používané pro rozvržení a komponentní styly; umožňuje stejný vzhled offline.
 - `manifest.webmanifest` — název, ikony, barvy a nastavení instalovatelné PWA.
 - `service-worker.js` — ukládá aplikační prostředí a poslední dostupnou kopii `qr.txt` do Cache Storage.
 - `icons/icon-192.png`, `icons/icon-512.png` — ikony PWA v požadovaných velikostech.
@@ -22,7 +23,7 @@ Jednostránková webová aplikace náhodně vybere jeden řádek ze souboru `qr.
 
 - Aplikace je instalovatelná PWA při spuštění přes HTTPS nebo na `localhost`; otevření přes `file://` service workery nepodporuje.
 - Manifest nastavuje samostatné zobrazení aplikace, název i krátký název `Napij se` a ikony 192 × 192 a 512 × 512. Stejný název je uveden také v titulku stránky a metadatech `application-name` a `apple-mobile-web-app-title`.
-- Po instalaci service worker uloží HTML, manifest, lokální QR knihovnu, ikony a `qr.txt` do Cache Storage.
+- Po instalaci service worker uloží HTML, manifest, lokální QR knihovnu, Bootstrap CSS, ikony a `qr.txt` do Cache Storage.
 - Navigace zkusí nejprve síť a při nedostupnosti použije uloženou stránku. Ostatní soubory aplikace se obsluhují z cache, pokud jsou dostupné.
 - Načtení `qr.txt` zkusí nejprve síť, aby se při připojení používaly aktuální řádky; při offline režimu použije naposledy uložený soubor. Při prvním otevření bez sítě nemusí být data v cache, v takovém případě zůstává k dispozici `embeddedLines`.
 - Tlačítko instalace se zobrazí pouze tehdy, když prohlížeč vydá událost `beforeinstallprompt`.
@@ -70,16 +71,15 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Ve skupině `#actions` je volitelné tlačítko `#install` bezprostředně nad tlačítkem `#renew` s textem `QR kód je již vyčerpán?`.
 - Ve spodní části stránky je `<footer>` s vysvětlujícím textem `Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.`.
 
-### CSS
+### CSS a Bootstrap
 
-- Stránka má světlé šedé pozadí, QR obsah je u horního okraje, skupina `#actions` je při dostatečné výšce obrazovky zarovnaná dolů nad `<footer>` a patička je umístěna u spodního okraje stránky.
-- QR kontejner má bílý obsah, zaoblené rohy a stín.
-- QR kontejner má velikost určenou CSS a nelze jej gesty posouvat ani zvětšovat.
-- QR obrázek nebo plátno je omezeno na šířku kontejneru.
-- Stavová zpráva je vypisována pod QR kódem.
-- Tlačítko `#renew` je kompaktní zvýšená pilulka s tmavým pozadím, stínem a odezvou při najetí i stisku; jeho text zůstává na jednom řádku a zachovává zřetelný fokus pro klávesovou navigaci.
-- Prvek `#source-line` zobrazuje zdrojový řádek v neproporcionálním písmu na poloprůhledném bílém pozadí.
-- Třída `.error` zobrazuje chybové zprávy červeně.
+- Rozvržení, pozadí, typografie, mezery, tlačítka a stavové barvy používají utility Bootstrapu 5.3.9.
+- Bootstrap CSS je uložen lokálně v `bootstrap.min.css`; nepoužívá se CDN ani Bootstrap JavaScript. Při aktualizaci verze stáhnout odpovídající oficiální distribuci a ověřit, že cesta i verze v této dokumentaci souhlasí.
+- Vlastní CSS v `index.html` je omezeno na responzivní rozměr čtvercového QR kontejneru, centrování QR výstupu, omezení plátna/obrázku na šířku kontejneru a `touch-action: none`.
+- Skupina `#actions` se zarovnává dolů pomocí Bootstrap flex utility při dostatečné výšce stránky; patička je u spodního okraje.
+- Tlačítko `#renew` používá Bootstrap `.btn`, `.btn-dark`, `.rounded-pill` a další utility; zachovává fokus klávesové navigace.
+- Prvek `#source-line` používá Bootstrap utility pro neproporcionální písmo, zalamování a poloprůhledné bílé pozadí.
+- Chybové zprávy používají Bootstrap třídu `.text-danger`.
 
 ### JavaScript
 
@@ -107,13 +107,15 @@ https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js
 
 Lokální kopie umožňuje vykreslit QR kód bez připojení k síti. Projekt nepoužívá Node.js, balíčkový build ani jiný kompilovaný aplikační JavaScript.
 
+Styly Bootstrapu 5.3.9 jsou uloženy lokálně v `bootstrap.min.css` z oficiální distribuce. Díky tomu aplikace nepřidává běhový požadavek na síť ani pro styly a service worker je může přednačíst.
+
 ## Spuštění
 
 - Doporučený způsob: spustit adresář přes jednoduchý statický HTTP server, například `python3 -m http.server 4173`.
 - Pro instalaci PWA a service worker použít HTTPS nebo `localhost`; například `http://localhost:4173` je prohlížeči povolená zabezpečená lokální adresa.
 - Aplikace se vždy nejprve pokusí načíst aktuální `qr.txt` přímo.
 - Pokud je `index.html` otevřen přímo přes `file://` a prohlížeč zablokuje čtení `qr.txt`, použije se vestavěná záloha `embeddedLines`.
-- Po prvním úspěšném načtení přes síť lze aplikaci otevřít a používat offline díky service workeru a lokální knihovně QR kódů.
+- Po prvním úspěšném načtení přes síť lze aplikaci otevřít a používat offline díky service workeru, lokálnímu Bootstrap CSS a lokální knihovně QR kódů.
 
 ## Pravidla pro další úpravy
 
@@ -124,4 +126,5 @@ Lokální kopie umožňuje vykreslit QR kód bez připojení k síti. Projekt ne
 - Udržet ostatní části řádku a pořadí původních dat nezměněné.
 - Při změně obsahu `qr.txt` aktualizovat i pole `embeddedLines` v `index.html`.
 - Udržovat `manifest.webmanifest`, odkazy v `index.html`, seznam `APP_SHELL` v `service-worker.js` a skutečné ikony ve vzájemném souladu.
+- Při úpravě externích statických souborů aplikace udržovat `APP_SHELL` v `service-worker.js`; Bootstrap CSS musí zůstat lokální, aby offline vzhled fungoval.
 - Při každé změně projektu aktualizovat tento soubor `AGENTS.md`.

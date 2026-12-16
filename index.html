@@ -9,43 +9,14 @@
     <meta name="description" content="Jednoduchý QR kód pro využití pítka, bez instalace aplikace a registrace." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+    <link rel="stylesheet" href="./bootstrap.min.css" />
     <title>Napij se</title>
     <style>
-      :root {
-        color: #172033;
-        background: #eef2f7;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
-
-      body {
-        min-height: 100vh;
-        margin: 0;
-        display: grid;
-        grid-template-rows: 1fr auto;
-        justify-items: center;
-        align-items: start;
-      }
-
-      main {
-        align-self: stretch;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: min(90vw, 420px);
-        text-align: center;
-      }
-
       #qr {
-        display: grid;
-        place-items: center;
-        width: 320px;
+        width: min(320px, calc(100vw - 2rem));
         aspect-ratio: 1;
-        margin: 24px auto 12px;
-        padding: 16px;
-        box-sizing: border-box;
-        background: white;
-        border-radius: 18px;
-        box-shadow: 0 12px 35px rgba(23, 32, 51, 0.14);
+        place-items: center;
+        touch-action: none;
       }
 
       #qr canvas,
@@ -54,112 +25,19 @@
         max-width: 100%;
         height: auto;
       }
-
-      #status {
-        min-height: 1.5em;
-        color: #59647a;
-        font-size: 14px;
-      }
-
-      #renew {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0;
-        max-width: 100%;
-        min-height: 46px;
-        padding: 11px 16px;
-        border: 1px solid #101827;
-        border-radius: 999px;
-        background: #172033;
-        color: white;
-        font: inherit;
-        font-weight: 600;
-        white-space: nowrap;
-        cursor: pointer;
-        box-shadow: 0 3px 0 #101827, 0 6px 12px rgba(23, 32, 51, 0.18);
-        transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
-      }
-
-      #renew:hover {
-        background: #303d59;
-        box-shadow: 0 4px 0 #101827, 0 8px 16px rgba(23, 32, 51, 0.2);
-        transform: translateY(-1px);
-      }
-
-      #renew:active {
-        box-shadow: 0 1px 0 #101827, 0 2px 5px rgba(23, 32, 51, 0.18);
-        transform: translateY(2px);
-      }
-
-      #renew:focus-visible {
-        outline: 3px solid #8ba4d3;
-        outline-offset: 3px;
-      }
-
-      #actions {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 100%;
-        box-sizing: border-box;
-        gap: 12px;
-        margin-top: auto;
-        margin-bottom: 16px;
-      }
-
-      #install {
-        display: block;
-        margin: 0;
-        padding: 10px 16px;
-        border: 1px solid #aeb8c9;
-        border-radius: 10px;
-        background: transparent;
-        color: #172033;
-        font: inherit;
-        cursor: pointer;
-      }
-
-      #install[hidden] {
-        display: none;
-      }
-
-      #source-line {
-        margin: 12px 0 0;
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.75);
-        color: #172033;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
-        overflow-wrap: anywhere;
-      }
-
-      footer {
-        width: min(90vw, 420px);
-        padding: 24px 0 20px;
-        text-align: center;
-        color: #59647a;
-        font-size: 13px;
-        line-height: 1.5;
-      }
-
-      .error {
-        color: #b42318;
-      }
     </style>
   </head>
-  <body>
-    <main>
-      <div id="qr" role="img" aria-label="Aktualizovaný QR kód"></div>
-      <div id="status" role="status" aria-live="polite"></div>
-      <p id="source-line" hidden></p>
-      <div id="actions">
-        <button id="install" type="button" hidden>Nainstalovat aplikaci</button>
-        <button id="renew" type="button">QR kód je již vyčerpán?</button>
+  <body class="min-vh-100 d-flex flex-column bg-body-tertiary text-dark">
+    <main class="container d-flex flex-column align-items-center text-center flex-grow-1">
+      <div id="qr" class="d-grid bg-white rounded-4 shadow p-3 mt-4 mb-2" role="img" aria-label="Aktualizovaný QR kód"></div>
+      <div id="status" class="text-secondary small" role="status" aria-live="polite"></div>
+      <p id="source-line" class="font-monospace small text-break bg-white bg-opacity-75 rounded p-2 mt-3" hidden></p>
+      <div id="actions" class="d-flex flex-column align-items-center gap-3 mt-auto mb-3">
+        <button id="install" class="btn btn-outline-secondary" type="button" hidden>Nainstalovat aplikaci</button>
+        <button id="renew" class="btn btn-dark rounded-pill shadow-sm fw-semibold px-3 py-2 text-nowrap" type="button">QR kód je již vyčerpán?</button>
       </div>
     </main>
-    <footer>
+    <footer class="container text-center text-secondary small py-4 mt-auto">
       Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.
     </footer>
     <script src="./qrcode.min.js"></script>
@@ -210,12 +88,12 @@
           });
 
           const timestamp = content.match(/:(\d+):CS/);
-          status.className = "";
+          status.className = "text-secondary small";
           status.textContent = timestamp
             ? "Aktuální unix timestamp: " + timestamp[1]
             : "QR kód byl aktualizován";
         } catch (error) {
-          status.className = "error";
+          status.className = "text-danger small";
           status.textContent = error.message;
         }
       }
@@ -327,7 +205,7 @@
           generateQr();
           setInterval(generateQr, 2000);
         } catch (error) {
-          status.className = "error";
+          status.className = "text-danger small";
           status.textContent = error.message;
         }
       }
