@@ -12,8 +12,13 @@
     <link rel="stylesheet" href="./bootstrap.min.css" />
     <title>Napij se</title>
     <style>
+      body {
+        min-height: 100vh;
+        min-height: 100svh;
+      }
+
       #qr {
-        width: min(320px, calc(100vw - 2rem));
+        width: min(320px, calc(100vw - 2rem), max(160px, calc(100svh - 300px)));
         aspect-ratio: 1;
         place-items: center;
         touch-action: none;
@@ -27,7 +32,7 @@
       }
     </style>
   </head>
-  <body class="min-vh-100 d-flex flex-column bg-body-tertiary text-dark">
+  <body class="d-flex flex-column bg-body-tertiary text-dark">
     <main class="container d-flex flex-column align-items-center text-center flex-grow-1">
       <div id="qr" class="d-grid bg-white rounded-4 shadow p-3 mt-4 mb-2" role="img" aria-label="Aktualizovaný QR kód"></div>
       <div id="status" class="text-secondary small" role="status" aria-live="polite"></div>

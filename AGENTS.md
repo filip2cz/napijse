@@ -75,7 +75,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 
 - Rozvržení, pozadí, typografie, mezery, tlačítka a stavové barvy používají utility Bootstrapu 5.3.9.
 - Bootstrap CSS je uložen lokálně v `bootstrap.min.css`; nepoužívá se CDN ani Bootstrap JavaScript. Při aktualizaci verze stáhnout odpovídající oficiální distribuci a ověřit, že cesta i verze v této dokumentaci souhlasí.
-- Vlastní CSS v `index.html` je omezeno na responzivní rozměr čtvercového QR kontejneru, centrování QR výstupu, omezení plátna/obrázku na šířku kontejneru a `touch-action: none`.
+- Vlastní CSS v `index.html` nastavuje minimální výšku stránky podle malého viewportu (`100svh` s fallbackem `100vh`); `<body>` proto nepoužívá Bootstrap `.min-vh-100`, která by pravidlem `!important` toto nastavení přebila. QR kontejner má responzivní rozměr podle šířky i výšky mobilního displeje (nejméně 160 px), QR výstup je centrovaný a jeho plátno/obrázek je omezené na šířku kontejneru; kontejner má také `touch-action: none`. Na nízkých mobilních displejích se tak patička vejde bez nutnosti posouvání stránky.
 - Skupina `#actions` se zarovnává dolů pomocí Bootstrap flex utility při dostatečné výšce stránky; patička je u spodního okraje.
 - Tlačítko `#renew` používá Bootstrap `.btn`, `.btn-dark`, `.rounded-pill` a další utility; zachovává fokus klávesové navigace.
 - Prvek `#source-line` používá Bootstrap utility pro neproporcionální písmo, zalamování a poloprůhledné bílé pozadí.
