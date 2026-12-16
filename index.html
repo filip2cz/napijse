@@ -38,9 +38,9 @@
       <details id="debug" class="text-secondary small">
         <summary>DEBUG</summary>
         <p id="timestamp" class="mb-0"></p>
+        <p id="source-line" class="font-monospace text-break bg-white bg-opacity-75 rounded p-2 mt-2 mb-0"></p>
       </details>
       <div id="status" class="text-secondary small" role="status" aria-live="polite"></div>
-      <p id="source-line" class="font-monospace small text-break bg-white bg-opacity-75 rounded p-2 mt-3" hidden></p>
       <div id="actions" class="d-flex flex-column align-items-center gap-3 mt-auto mb-3">
         <button id="install" class="btn btn-outline-secondary" type="button" hidden>Nainstalovat aplikaci</button>
         <button id="renew" class="btn btn-dark rounded-pill shadow-sm fw-semibold px-3 py-2 text-nowrap" type="button">QR kód je již vyčerpán?</button>
@@ -205,13 +205,11 @@
             }
 
             selectedLine = lines[lineNumber - 1];
-            sourceLine.textContent = selectedLine;
-            sourceLine.hidden = false;
           } else {
             selectedLine = lines[Math.floor(Math.random() * lines.length)];
-            sourceLine.hidden = true;
           }
 
+          sourceLine.textContent = selectedLine;
           generateQr();
           setInterval(generateQr, 2000);
         } catch (error) {

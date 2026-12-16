@@ -48,7 +48,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 ## Chování aplikace
 
 1. Stránka načte seznam řádků ze `qr.txt`.
-2. Pokud je v URL zadán parametr `line` (případně alias `radek`) s 1-based číslem řádku (např. `?line=2`), vybere se odpovídající řádek ze seznamu a tento zdrojový řádek se zobrazí na stránce v `#source-line`. Jinak se při inicializaci náhodně zvolí jeden řádek a `#source-line` zůstane skrytý.
+2. Pokud je v URL zadán parametr `line` (případně alias `radek`) s 1-based číslem řádku (např. `?line=2`), vybere se odpovídající řádek ze seznamu. Jinak se při inicializaci náhodně zvolí jeden řádek. Vybraný zdrojový řádek se vždy zobrazí uvnitř rozbalovátka `DEBUG` v `#source-line`.
 3. Funkce `replaceTimestamp(line)`:
    - najde poslední výskyt `:CS`,
    - vezme prefix před `:CS`,
@@ -65,9 +65,9 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 
 - Jazyk stránky je nastaven na češtinu: `<html lang="cs">`.
 - Název aplikace je `Napij se` v titulku stránky i metadatech pro instalaci.
-- Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, zavřené rozbalovátko `#debug` se souhrnem `DEBUG` a hodnotou timestampu v `#timestamp`, stavovou zprávu `#status`, volitelný `#source-line` a skupinu `#actions`.
+- Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, zavřené rozbalovátko `#debug` se souhrnem `DEBUG`, hodnotou timestampu v `#timestamp` a vybraným zdrojovým řádkem v `#source-line`, stavovou zprávu `#status` a skupinu `#actions`.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
-- Prvek `#source-line` (ve výchozím stavu `hidden`) zobrazuje vybraný zdrojový řádek pouze při zadání parametru řádku v URL.
+- Prvek `#source-line` zobrazuje vybraný zdrojový řádek uvnitř `#debug` bez ohledu na to, zda byl vybrán parametrem URL, nebo náhodně.
 - Ve skupině `#actions` je volitelné tlačítko `#install` bezprostředně nad tlačítkem `#renew` s textem `QR kód je již vyčerpán?`.
 - Ve spodní části stránky je `<footer>` s vysvětlujícím textem `Proč? Protože mi přijde utopické, abych si na využití pítka musel stahovat aplikaci a registrovat se.`.
 
@@ -92,7 +92,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
   - nastaví korekční úroveň `M`,
   - aktualizuje hodnotu timestampu uvnitř rozbalovátka `DEBUG`; stavovou zprávu ponechává pro chyby.
 - `loadLinesFromFile()` vždy načte aktuální `qr.txt` pomocí `fetch` (na HTTP(S) navíc s cache-busting parametrem `_`) a rozdělí jej na neprázdné řádky.
-- `initialize()` se pokusí načíst řádky přímo ze souboru `qr.txt` přes `loadLinesFromFile()`; pouze pokud přímé načtení selže v režimu `file://`, použije záložní pole `embeddedLines` (a při chybějícím řádku v takovém případě upozorní na omezení `file://`). Zkontroluje URL parametry `line` / `radek` (1-based index řádku); při platné hodnotě nastaví `selectedLine` na zvolený řádek a zobrazí ho v `#source-line`, při neplatné hodnotě vypíše chybu a bez parametru zvolí náhodný řádek se skrytým `#source-line`.
+- `initialize()` se pokusí načíst řádky přímo ze souboru `qr.txt` přes `loadLinesFromFile()`; pouze pokud přímé načtení selže v režimu `file://`, použije záložní pole `embeddedLines` (a při chybějícím řádku v takovém případě upozorní na omezení `file://`). Zkontroluje URL parametry `line` / `radek` (1-based index řádku); při platné hodnotě nastaví `selectedLine` na zvolený řádek, jinak zvolí náhodný řádek. Vybraný zdrojový řádek vždy vloží do `#source-line` uvnitř rozbalovátka `DEBUG`; při neplatné hodnotě vypíše chybu.
 - Náhodný řádek se zvolí pouze jednou při inicializaci (pokud není zadán parametr v URL).
 - Interval zůstává stejný pro celý běh stránky.
 - Element `renewButton` je propojen událostí `click` s obsluhou `location.reload()`.
