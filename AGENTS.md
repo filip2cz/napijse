@@ -66,6 +66,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
 - Jazyk stránky je nastaven na češtinu: `<html lang="cs">`.
 - Název aplikace je `Napij se` v titulku stránky i metadatech pro instalaci.
 - Hlavní obsah je sloupcový `<main>` obsahující kontejner `#qr`, zavřené rozbalovátko `#debug` se souhrnem `DEBUG`, hodnotou timestampu v `#timestamp` a vybraným zdrojovým řádkem v `#source-line`, stavovou zprávu `#status` a skupinu `#actions`.
+- Rozbalovátko `#debug` obsahuje formulář `#line-form` s číselným polem `#line-param` pro volbu 1-based řádku; hodnota `0` odstraní parametry `line` a `radek` z URL a obnoví náhodný výběr, zatímco kladná hodnota nastaví parametr `line` a obnoví stránku.
 - `#qr` je role `img` a obklopuje vygenerovaný `<canvas>` nebo `<img>` vytvářený knihovnou.
 - Prvek `#source-line` zobrazuje vybraný zdrojový řádek uvnitř `#debug` bez ohledu na to, zda byl vybrán parametrem URL, nebo náhodně.
 - Ve skupině `#actions` je volitelné tlačítko `#install` bezprostředně nad tlačítkem `#renew` s textem `QR kód je již vyčerpán?`.
@@ -93,6 +94,7 @@ Při generaci se musí zachovat celý řádek kromě této číselné části; t
   - aktualizuje hodnotu timestampu uvnitř rozbalovátka `DEBUG`; stavovou zprávu ponechává pro chyby.
 - `loadLinesFromFile()` vždy načte aktuální `qr.txt` pomocí `fetch` (na HTTP(S) navíc s cache-busting parametrem `_`) a rozdělí jej na neprázdné řádky.
 - `initialize()` se pokusí načíst řádky přímo ze souboru `qr.txt` přes `loadLinesFromFile()`; pouze pokud přímé načtení selže v režimu `file://`, použije záložní pole `embeddedLines` (a při chybějícím řádku v takovém případě upozorní na omezení `file://`). Zkontroluje URL parametry `line` / `radek` (1-based index řádku); při platné hodnotě nastaví `selectedLine` na zvolený řádek, jinak zvolí náhodný řádek. Vybraný zdrojový řádek vždy vloží do `#source-line` uvnitř rozbalovátka `DEBUG`; při neplatné hodnotě vypíše chybu.
+- Odeslání `#line-form` ověřuje celé číslo v rozsahu 0 až počet načtených řádků. Kladné číslo uloží jako parametr `line`; nula odstraní `line` i `radek`, čímž po načtení vyvolá náhodný výběr.
 - Náhodný řádek se zvolí pouze jednou při inicializaci (pokud není zadán parametr v URL).
 - Interval zůstává stejný pro celý běh stránky.
 - Element `renewButton` je propojen událostí `click` s obsluhou `location.reload()`.

@@ -39,6 +39,13 @@
         <summary>DEBUG</summary>
         <p id="timestamp" class="mb-0"></p>
         <p id="source-line" class="font-monospace text-break bg-white bg-opacity-75 rounded p-2 mt-2 mb-0"></p>
+        <form id="line-form" class="d-flex align-items-end justify-content-center gap-2 mt-2">
+          <div class="text-start">
+            <label for="line-param" class="form-label mb-1">Řádek (0 = náhodný)</label>
+            <input id="line-param" class="form-control form-control-sm" type="number" min="0" step="1" value="0" inputmode="numeric">
+          </div>
+          <button class="btn btn-sm btn-outline-secondary" type="submit">Použít</button>
+        </form>
       </details>
       <div id="status" class="text-secondary small" role="status" aria-live="polite"></div>
       <div id="actions" class="d-flex flex-column align-items-center gap-3 mt-auto mb-3">
@@ -54,10 +61,13 @@
       const qrContainer = document.getElementById("qr");
       const status = document.getElementById("status");
       const timestampDisplay = document.getElementById("timestamp");
+      const lineForm = document.getElementById("line-form");
+      const lineParamInput = document.getElementById("line-param");
       const renewButton = document.getElementById("renew");
       const sourceLine = document.getElementById("source-line");
       const installButton = document.getElementById("install");
       let selectedLine = "";
+      let availableLineCount = 0;
       const embeddedLines = [
         "3:F:3:212830:0:0:0:WGO6BVR6M2KBICLFRHAJWUK4DU:1796598220:CS",
         "3:F:3:212831:0:0:0:XJUPRMTHAJFYMQTBZMEKXHGBZ4:1796598650:CS",
@@ -110,6 +120,24 @@
 
       renewButton.addEventListener("click", () => {
         location.reload();
+      });
+
+      lineForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const lineNumber = Number(lineParamInput.value);
+        if (!Number.isInteger(lineNumber) || lineNumber < 0 || lineNumber > availableLineCount) {
+          status.className = "text-danger small";
+          status.textContent = "Zadejte celé číslo od 0 do " + availableLineCount;
+          return;
+        }
+
+        const url = new URL(location.href);
+        url.searchParams.delete("line");
+        url.searchParams.delete("radek");
+        if (lineNumber > 0) {
+          url.searchParams.set("line", String(lineNumber));
+        }
+        location.assign(url.href);
       });
 
       let installPrompt;
@@ -177,8 +205,11 @@
             throw new Error("Soubor qr.txt neobsahuje žádný řádek");
           }
 
+          availableLineCount = lines.length;
           const params = new URLSearchParams(location.search);
           const rawLineParam = params.get("line") ?? params.get("radek");
+          lineParamInput.max = String(availableLineCount);
+          lineParamInput.value = rawLineParam ?? "0";
 
           if (rawLineParam !== null && rawLineParam.trim() !== "") {
             const trimmedParam = rawLineParam.trim();
